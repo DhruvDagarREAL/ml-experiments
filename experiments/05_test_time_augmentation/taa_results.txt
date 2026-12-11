@@ -1,0 +1,51 @@
+Device: cuda
+GPU: Tesla T4
+PyTorch: 2.14.1+cu130
+CUDA: 13.0
+Loading cached model from resnet18_cifar10.pth
+
+Evaluating on 10000 test images...
+Running standard inference (1 view)...
+Running 8-view TTA inference...
+
+                  Test-Time Augmentation Results (CUDA)                   
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
+┃ Metric               ┃  Standard (1 View) ┃  8-View TTA ┃        Delta ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
+│ Method               │ Standard Inference │  8-View TTA │            — │
+│ Top-1 Accuracy       │             78.74% │      79.63% │       +0.89% │
+│ Total Inference Time │              3.11s │      35.06s │ 11.3x slower │
+│ Throughput           │       3215.6 img/s │ 285.2 img/s │ 11.3x faster │
+│ Views per Image      │                  1 │           8 │           8x │
+│ Test Samples         │              10000 │       10000 │            — │
+└──────────────────────┴────────────────────┴─────────────┴──────────────┘
+
+
+======================================================================
+ACCURACY vs LATENCY TRADE-OFF ANALYSIS
+======================================================================
+
+TTA Configuration: 8 deterministic views (original, flip, 3 shifts, 3 flipped shifts)
+Base Model: ResNet-18 (CIFAR-10 modified: 3x3 conv1, no maxpool)
+
+KEY FINDINGS:
+──────────────────────────────────────────────────────────────────────
+• Accuracy Gain:     +0.89% (from 78.74% → 79.63%)
+• Latency Cost:      11.3x slower (3.11s → 35.06s)
+• Throughput Drop:   11.3x (3216 → 285 img/s)
+• Efficiency Ratio:  0.079% accuracy gain per 1x latency multiplier
+
+INTERPRETATION:
+──────────────────────────────────────────────────────────────────────
+~ MODERATE GAIN: TTA provides 0.5-1% accuracy boost.
+
+The 11.3x latency multiplier is close to the theoretical 8x (one forward pass
+per view). The gap is due to batching overhead and transform computation.
+
+DEPLOYMENT CONSIDERATIONS:
+──────────────────────────────────────────────────────────────────────
+• Use TTA when: Accuracy is critical, latency budget allows 11.3x slowdown
+• Avoid TTA when: Real-time inference required, throughput is primary metric
+• Optimization: Fuse transforms, use tensor operations instead of PIL, 
+  consider 4-view TTA (original, flip, h-shift, v-shift) for ~4x speedup
+  with ~0.5% of the accuracy gain.

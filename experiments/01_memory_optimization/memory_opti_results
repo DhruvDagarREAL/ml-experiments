@@ -1,0 +1,47 @@
+Device: cuda
+GPU: Tesla T4
+PyTorch: 2.14.1+cu130
+CUDA: 13.0
+
+Running 4 configurations...
+Base batch size: 32
+Steps per config: 5 (warmup: 2)
+------------------------------------------------------------
+Running: Baseline (FP32) (batch_size=32)...
+Downloading: "https://download.pytorch.org/models/resnet50-11ad3fa6.pth" to /root/.cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth
+
+100%|██████████| 97.8M/97.8M [00:00<00:00, 196MB/s]
+
+  -> Peak VRAM: 3109.1 MB, Step: 300.0 ms, Throughput: 106.7 samples/s
+Running: AMP Only (batch_size=32)...
+  -> Peak VRAM: 1847.4 MB, Step: 125.2 ms, Throughput: 255.6 samples/s
+Running: Checkpointing Only (batch_size=32)...
+  -> Peak VRAM: 1972.8 MB, Step: 394.5 ms, Throughput: 81.1 samples/s
+Running: Combined (AMP + Checkpointing, 4x BS) (batch_size=128)...
+  -> Peak VRAM: 3619.0 MB, Step: 640.2 ms, Throughput: 200.0 samples/s
+
+                                   Memory Optimization Benchmark Results (CUDA)                                    
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━┓
+┃                                       ┃            ┃                ┃  Avg Step Time ┃      Throughput ┃        ┃
+┃ Configuration                         ┃ Batch Size ┃ Peak VRAM (MB) ┃           (ms) ┃     (samples/s) ┃ Status ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━┩
+│ Baseline (FP32)                       │         32 │         3109.1 │          300.0 │           106.7 │   OK   │
+│ AMP Only                              │         32 │         1847.4 │          125.2 │           255.6 │   OK   │
+│ Checkpointing Only                    │         32 │         1972.8 │          394.5 │            81.1 │   OK   │
+│ Combined (AMP + Checkpointing, 4x BS) │        128 │         3619.0 │          640.2 │           200.0 │   OK   │
+└───────────────────────────────────────┴────────────┴────────────────┴────────────────┴─────────────────┴────────┘
+
+
+Results saved to results.json
+
+============================================================
+ANALYSIS
+============================================================
+Baseline Peak VRAM: 3109.1 MB @ batch=32
+Combined Peak VRAM: 3619.0 MB @ batch=128
+Memory Ratio (Combined/Baseline): 1.16x
+Batch Size Ratio: 4x
+Memory per Sample - Baseline: 97.16 MB
+Memory per Sample - Combined: 28.27 MB
+
+✓ SUCCESS: Combined approach achieves ~4x batch size with <1.5x memory!

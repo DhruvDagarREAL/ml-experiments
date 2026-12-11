@@ -1,0 +1,89 @@
+Device: cuda
+GPU: Tesla T4
+PyTorch: 2.14.1+cu130
+CUDA: 13.0
+
+============================================================
+1. TEACHER MODEL (ResNet-34)
+============================================================
+Loading cached teacher from teacher_resnet34.pth
+Teacher Accuracy: 84.67%
+Teacher Size: 406.53 MB
+Teacher Params: 21,265,098
+
+============================================================
+2. STUDENT BASELINE (ResNet-18 Small, FP32)
+============================================================
+Loading cached student from student_baseline.pth
+Baseline Accuracy: 83.78%
+Baseline Size: 53.50 MB
+Baseline Params: 2,792,810
+
+============================================================
+3. STUDENT DISTILLED (ResNet-18 Small, FP32)
+============================================================
+Loading cached student from student_distilled.pth
+Distilled Accuracy: 83.64%
+Distilled Size: 53.50 MB
+Distilled Params: 2,792,810
+
+============================================================
+4. STUDENT DISTILLED + INT4 QUANTIZED
+============================================================
+Quantized Accuracy: 82.81%
+Quantized Size: 2.83 MB
+Quantized Params: 2,880,090
+
+                                       KD + INT4 Quantization Results (CUDA)                                       
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┓
+┃                                    ┃            ┃  Retention ┃            ┃            ┃            ┃           ┃
+┃                                    ┃  Top-1 Acc ┃ vs Teacher ┃ Model Size ┃ Compressi… ┃    Latency ┃           ┃
+┃ Configuration                      ┃        (%) ┃        (%) ┃       (MB) ┃      Ratio ┃ (ms/batch) ┃ Paramete… ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━┩
+│ Teacher (FP32)                     │      84.67 │      100.0 │     406.53 │       1.0x │      70.68 │ 21,265,0… │
+│ Student Baseline (FP32)            │      83.78 │       98.9 │      53.50 │       7.6x │      27.06 │ 2,792,810 │
+│ Student Distilled (FP32)           │      83.64 │       98.8 │      53.50 │       7.6x │      41.24 │ 2,792,810 │
+│ Student Distilled + INT4 Quantized │      82.81 │       97.8 │       2.83 │     143.7x │      30.02 │ 2,880,090 │
+└────────────────────────────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴───────────┘
+
+
+======================================================================
+DISTILLATION + QUANTIZATION ANALYSIS
+======================================================================
+
+Teacher Accuracy (FP32):         84.67%
+Student Baseline (FP32):         83.78%
+Student Distilled (FP32):        83.64%
+Student Distilled + INT4:        82.81%
+
+KEY FINDINGS:
+──────────────────────────────────────────────────────────────────────
+• Knowledge Distillation Gain:  +-0.14% (Baseline → Distilled)
+• INT4 Quantization Loss:       -0.83% (Distilled FP32 → INT4)
+• Final Retention vs Teacher:   97.8% (82.81% / 84.67%)
+
+COMPRESSION ANALYSIS:
+──────────────────────────────────────────────────────────────────────
+• Teacher Size:                 406.53 MB
+• Distilled Student (FP32):     53.50 MB (7.6x smaller)
+• Distilled Student (INT4):     2.83 MB (143.7x smaller than teacher)
+• INT4 Size Reduction:          18.9x vs FP32 student
+
+LATENCY ANALYSIS:
+──────────────────────────────────────────────────────────────────────
+• Teacher Latency:              70.68 ms/batch
+• Distilled FP32 Latency:       41.24 ms/batch
+• Distilled INT4 Latency:       30.02 ms/batch
+• INT4 Overhead (dequant):      0.73x vs FP32 student
+
+HYPOTHESIS VERIFICATION:
+──────────────────────────────────────────────────────────────────────
+✓ SUCCESS: Retention 97.8% ≥ 95% target!
+  The distilled student retains teacher accuracy after INT4 quantization.
+
+DEPLOYMENT RECOMMENDATION:
+──────────────────────────────────────────────────────────────────────
+• Use KD + INT4 when: Model size critical, 97.8% retention acceptable
+• Compression: 143.7x smaller than teacher
+• Accuracy: 82.81% (vs 84.67% teacher)
+• Trade-off: 0.83% accuracy for 18.9x size reduction

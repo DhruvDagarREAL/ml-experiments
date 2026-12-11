@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "name": "Baseline (FP32)",
+      "batch_size": 32,
+      "peak_memory_mb": 0.0,
+      "avg_step_time_ms": 12587.932619998901,
+      "throughput_samples_per_sec": 2.542117197955163,
+      "oom": false,
+      "error": null
+    },
+    {
+      "name": "AMP Only",
+      "batch_size": 32,
+      "peak_memory_mb": 0.0,
+      "avg_step_time_ms": 0.0,
+      "throughput_samples_per_sec": 0.0,
+      "oom": false,
+      "error": "AMP requires CUDA"
+    },
+    {
+      "name": "Checkpointing Only",
+      "batch_size": 32,
+      "peak_memory_mb": 0.0,
+      "avg_step_time_ms": 15112.310179999622,
+      "throughput_samples_per_sec": 2.117479036550638,
+      "oom": false,
+      "error": null
+    },
+    {
+      "name": "Combined (AMP + Checkpointing, 4x BS)",
+      "batch_size": 128,
+      "peak_memory_mb": 0.0,
+      "avg_step_time_ms": 0.0,
+      "throughput_samples_per_sec": 0.0,
+      "oom": false,
+      "error": "AMP requires CUDA"
+    }
+  ],
+  "metadata": {
+    "cuda_available": false,
+    "device_name": "CPU",
+    "pytorch_version": "2.15.0+cpu"
+  }
+}
